@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>今日晏晝食乜好？🎰 香港晏晝老虎機</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFBF5',
+            coral: {
+              DEFAULT: '#FF5A5F',
+              dark: '#E04348',
+              light: '#FFF0F0',
+            },
+            amberwarm: {
+              DEFAULT: '#F59E0B',
+              light: '#FEF3C7',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 基礎字體同暖白霓虹街機背景 */
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #FFFBF5;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 90, 95, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.1) 0%, transparent 40%);
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 隱藏橫向捲動條 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 復古街機老虎機外框 */
+    .arcade-frame {
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFF7ED 100%);
+      box-shadow:
+        0 14px 32px -10px rgba(245, 158, 11, 0.25),
+        0 4px 12px -2px rgba(0, 0, 0, 0.06),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* 滾輪視窗 */
+    .reel-viewport {
+      height: 112px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #F3F4F6 0%, #FFFFFF 22%, #FFFFFF 78%, #F3F4F6 100%);
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.09), inset 0 -6px 12px rgba(0, 0, 0, 0.09);
+    }
+
+    .reel-viewport::before,
+    .reel-viewport::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 20px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .reel-viewport::before {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(255, 251, 245, 0.92), rgba(255, 251, 245, 0));
+    }
+    .reel-viewport::after {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(255, 251, 245, 0.92), rgba(255, 251, 245, 0));
+    }
+
+    .reel-strip {
+      will-change: transform;
+    }
+
+    /* 單一滾輪項目（高度與 viewport 一致） */
+    .reel-item {
+      height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 4px;
+      gap: 4px;
+      user-select: none;
+    }
+
+    /* 立體 3D 街機按鈕 */
+    .arcade-btn {
+      background: linear-gradient(180deg, #FF6B6F 0%, #FF4D52 100%);
+      box-shadow:
+        0 6px 0 #C83237,
+        0 10px 22px rgba(255, 90, 95, 0.36);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .arcade-btn:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #C83237,
+        0 4px 10px rgba(255, 90, 95, 0.25);
+    }
+    .arcade-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      transform: translateY(2px);
+      box-shadow: 0 4px 0 #C83237;
+    }
+
+    /* VIP 隱藏大獎金光卡片 */
+    @keyframes vipGlow {
+      0%, 100% {
+        box-shadow: 0 12px 32px -6px rgba(245, 158, 11, 0.45), 0 0 0 2px rgba(251, 191, 36, 0.65);
+      }
+      50% {
+        box-shadow: 0 16px 40px -4px rgba(255, 90, 95, 0.4), 0 0 0 4px rgba(251, 191, 36, 0.95);
+      }
+    }
+    .vip-card {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 48%, #FFEDD5 100%);
+      animation: vipGlow 2.4s infinite ease-in-out;
+    }
+
+    /* 街機閃燈 */
+    @keyframes bulbBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+    .bulb {
+      animation: bulbBlink 1.4s infinite ease-in-out;
+    }
+    .bulb-fast {
+      animation: bulbBlink 0.22s infinite ease-in-out;
+    }
+
+    /* 卡片進場動畫 */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter {
+      animation: slideUpFade 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 隨機抽中餐廳高亮脈衝 */
+    @keyframes pickedPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 90, 95, 0); }
+    }
+    .picked-card {
+      border-color: #FF5A5F !important;
+      background-color: #FFF5F5 !important;
+      animation: pickedPulse 1.5s infinite;
+    }
+
+    /* 彩紙 Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-14">
+
+  <!-- 彩紙慶祝層 -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast 通知（取代 alert） -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[420px] pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- 主容器：手機優先 480px -->
+  <div class="w-full max-w-[480px] px-4 pt-4 flex flex-col gap-4">
+
+    <!-- 頂部標題列 -->
+    <header class="flex items-center justify-between gap-2">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold mb-1">
+          <span>🎰</span>
+          <span>香港選擇困難症救星</span>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-gray-900">
+          今日晏晝食乜好？
+        </h1>
+      </div>
+
+      <!-- 工具列：音效、設定（含 API 與菜單管理） -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="soundToggleBtn" type="button" title="音效開關"
+          class="w-10 h-10 rounded-xl bg-white border border-amber-200/80 shadow-sm flex items-center justify-center text-lg hover:bg-amber-50 active:scale-95 transition">
+          🔊
+        </button>
+        <button id="openMenuShortcutBtn" type="button" title="編輯菜單"
+          class="h-10 px-3 rounded-xl bg-white border border-amber-200/80 shadow-sm flex items-center gap-1 text-xs font-bold text-gray-700 hover:bg-amber-50 active:scale-95 transition">
+          <span>📝</span>
+          <span>編輯菜單</span>
+        </button>
+        <button id="openSettingsModalBtn" type="button" title="設定"
+          class="w-10 h-10 rounded-xl bg-white border border-amber-200/80 shadow-sm flex items-center justify-center text-lg hover:bg-amber-50 active:scale-95 transition relative">
+          ⚙️
+          <span id="apiKeyDot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 位置與搜尋範圍控制列 -->
+    <section class="bg-white rounded-2xl p-3 border border-amber-200/80 shadow-sm flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="text-lg shrink-0">📍</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold text-gray-400">搜尋附近餐廳位置</div>
+            <div class="flex items-center gap-1.5">
+              <select id="districtSelect" aria-label="選擇香港地區"
+                class="text-sm font-black text-gray-800 bg-transparent focus:outline-none cursor-pointer truncate pr-1">
+                <!-- 由 JS 填入 15 個香港地區 -->
+              </select>
+              <span id="gpsStatusBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 shrink-0">
+                GPS 已定位
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button id="getGpsBtn" type="button"
+          class="shrink-0 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+          <span>📍</span>
+          <span id="getGpsBtnText">用我目前位置</span>
+        </button>
+      </div>
+
+      <!-- 搜尋半徑選擇 -->
+      <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+        <span class="text-[11px] font-bold text-gray-500">🚶 步行搜尋範圍</span>
+        <div id="radiusPills" class="flex items-center gap-1.5">
+          <button type="button" data-radius="500" class="radius-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">500m</button>
+          <button type="button" data-radius="1000" class="radius-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">1km</button>
+          <button type="button" data-radius="2000" class="radius-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">2km</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 菜式分類篩選膠囊 -->
+    <section aria-label="菜式分類">
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+    <!-- 三軸街機老虎機主體 -->
+    <main class="arcade-frame rounded-3xl p-4 border-2 border-amber-300/80 relative">
+      <!-- 頂部閃燈與候選數量 -->
+      <div class="flex items-center justify-between px-1 mb-3">
+        <div class="flex items-center gap-1.5">
+          <span class="bulb w-2.5 h-2.5 rounded-full bg-coral shadow-sm"></span>
+          <span class="bulb w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm" style="animation-delay: 0.25s"></span>
+          <span class="bulb w-2.5 h-2.5 rounded-full bg-coral shadow-sm" style="animation-delay: 0.5s"></span>
+        </div>
+        <span id="poolCountLabel" class="text-[11px] font-bold text-amber-800 bg-amber-100/90 px-2.5 py-0.5 rounded-full">
+          候選池：46 款選擇
+        </span>
+        <div class="flex items-center gap-1.5">
+          <span class="bulb w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm" style="animation-delay: 0.2s"></span>
+          <span class="bulb w-2.5 h-2.5 rounded-full bg-coral shadow-sm" style="animation-delay: 0.45s"></span>
+          <span class="bulb w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm" style="animation-delay: 0.7s"></span>
+        </div>
+      </div>
+
+      <!-- 三軸滾輪區（全部中同一款選擇） -->
+      <div class="relative rounded-2xl p-2 bg-gray-900 shadow-inner">
+        <!-- 中央中獎框線 -->
+        <div class="pointer-events-none absolute left-1 right-1 top-1/2 -translate-y-1/2 h-[82px] border-y-2 border-amber-400/75 rounded-xl z-20"></div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <!-- Reel 1 -->
+          <div class="reel-viewport rounded-xl">
+            <div id="reel1" class="reel-strip">
+              <div class="reel-item">
+                <span class="text-4xl">🎰</span>
+                <span class="text-[11px] font-bold text-gray-500">準備好</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reel 2 -->
+          <div class="reel-viewport rounded-xl">
+            <div id="reel2" class="reel-strip">
+              <div class="reel-item">
+                <span class="text-4xl">🍜</span>
+                <span class="text-[11px] font-bold text-gray-500">撳下面</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reel 3 -->
+          <div class="reel-viewport rounded-xl">
+            <div id="reel3" class="reel-strip">
+              <div class="reel-item">
+                <span class="text-4xl">🏠</span>
+                <span class="text-[11px] font-bold text-gray-500">即刻抽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中獎結果橫幅 -->
+      <div id="resultBanner" class="hidden mt-3 rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="bannerEmoji" class="text-2xl shrink-0">🍜</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="bannerCategory" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900">港式</span>
+              <span id="bannerTitle" class="text-sm font-black text-gray-900 truncate">茶餐廳</span>
+            </div>
+            <p id="bannerComment" class="text-[11px] text-amber-900/80 truncate mt-0.5"></p>
+          </div>
+        </div>
+        <button id="bannerSpinAgainBtn" type="button"
+          class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 active:scale-95 transition">
+          再抽過
+        </button>
+      </div>
+
+      <!-- 立體拉掣按鈕 -->
+      <div class="mt-4">
+        <button id="spinBtn" type="button"
+          class="arcade-btn w-full py-4 rounded-2xl text-white font-black text-lg tracking-wide flex items-center justify-center gap-2">
+          <span>🎰 撳掣幫我揀！</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 附近餐廳 / VIP 隱藏大獎結果區域 -->
+    <section id="resultsSection" class="hidden flex-col gap-3">
+      <!-- 結果標題列（一般餐廳模式顯示） -->
+      <div id="normalResultsHeader" class="flex items-start justify-between gap-2 pt-1">
+        <div class="min-w-0">
+          <h2 class="text-lg font-black text-gray-900 flex items-center gap-1.5">
+            <span id="resultDishEmoji">🍜</span>
+            <span class="truncate">附近嘅「<span id="resultDishName" class="text-coral"></span>」</span>
+          </h2>
+          <p id="resultSubtext" class="text-xs text-gray-500 mt-0.5">正在搜尋附近餐廳...</p>
+        </div>
+        <span id="dataSourceBadge" class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-gray-100 text-gray-600">
+          搜尋中
+        </span>
+      </div>
+
+      <!-- 餐廳清單控制列（隨機揀一間 + 重新搵過） -->
+      <div id="listControlsRow" class="hidden flex items-center gap-2">
+        <button id="pickRandomRestBtn" type="button"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-900 font-black text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>🎲 幫我喺清單入面再揀一間</span>
+        </button>
+        <button id="refreshSearchBtn" type="button"
+          class="shrink-0 py-2.5 px-3 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold text-xs hover:bg-gray-50 active:scale-95 transition">
+          🔄 重新搵過
+        </button>
+      </div>
+
+      <!-- API 狀態提示橫額 -->
+      <div id="infoBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2.5">
+        <span class="text-base shrink-0 mt-0.5">💡</span>
+        <div id="infoBannerText" class="text-xs text-amber-900 leading-relaxed flex-1"></div>
+      </div>
+
+      <!-- 餐廳卡片 / VIP 卡片容器 -->
+      <div id="restaurantList" class="flex flex-col gap-3">
+        <!-- 由 JS 動態填入 -->
+      </div>
+
+      <!-- 底部操作按鈕（一般餐廳模式顯示） -->
+      <div id="normalFooterActions" class="flex flex-col gap-2.5 pt-1">
+        <a id="openAllMapsLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="w-full py-3 px-4 rounded-2xl bg-gray-900 text-white font-bold text-sm hover:bg-gray-800 active:scale-95 transition flex items-center justify-center gap-1.5 text-center">
+          <span id="openAllMapsLabel">🗺️ 直接喺 Google Maps 搵附近餐廳</span>
+        </a>
+        <button id="spinAgainBtn" type="button"
+          class="w-full py-3 px-4 rounded-2xl bg-white border-2 border-coral text-coral font-bold text-sm hover:bg-coral-light active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>換過另一樣食 🎰</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-gray-400 pt-2">
+      食飽先有力做嘢 · 支援加入手機主畫面當 App 用 📱
+    </footer>
+  </div>
+
+  <!-- ================= 設定 Modal（Tab 1: API Key / Tab 2: 編輯菜單） ================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[460px] max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal 標題 -->
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-gray-900">⚙️ 設定與菜單管理</h3>
+          <p class="text-xs text-gray-500">自訂你嘅 Google API Key 同晏晝清單</p>
+        </div>
+        <button id="closeSettingsModalBtn" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- 分頁切換列 -->
+      <div class="px-5 pt-3 pb-2 bg-gray-50 border-b border-gray-100 flex gap-2">
+        <button id="tabApiBtn" type="button"
+          class="flex-1 py-2 rounded-xl text-xs font-black transition">
+          🔑 Google Places API
+        </button>
+        <button id="tabMenuBtn" type="button"
+          class="flex-1 py-2 rounded-xl text-xs font-black transition">
+          📝 編輯菜單 (<span id="tabMenuCount">46</span>)
+        </button>
+      </div>
+
+      <!-- Tab 1: Google Places API Key -->
+      <div id="tabApiPanel" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+        <div>
+          <label for="googleApiKeyInput" class="block text-xs font-bold text-gray-700 mb-1.5">
+            Google Places API (New) Key
+          </label>
+          <input id="googleApiKeyInput" type="password" placeholder="AIzaSy..."
+            class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-coral" />
+          <p class="text-[11px] text-gray-400 mt-1.5">
+            Key 只會儲存喺你部機嘅瀏覽器（localStorage），亦可以喺程式碼頂部填落 <code class="bg-gray-100 px-1 rounded">DEFAULT_GOOGLE_API_KEY</code>。
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="saveApiKeyBtn" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-coral text-white font-bold text-sm hover:bg-coral-dark active:scale-95 transition">
+            儲存並啟用 Google 搜尋
+          </button>
+          <button id="clearApiKeyBtn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-bold text-sm hover:bg-gray-200 transition">
+            清除
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-cream border border-amber-200/80 p-3.5 text-xs text-gray-700 leading-relaxed space-y-1.5">
+          <div class="font-bold text-amber-900">🔑 點樣拎 Google Places API Key？</div>
+          <ol class="list-decimal list-inside space-y-1 text-gray-600">
+            <li>登入 <strong>Google Cloud Console</strong> 建立專案並啟用 Billing（每月有免費額度）。</li>
+            <li>喺 APIs &amp; Services 啟用 <strong>Places API (New)</strong>。</li>
+            <li>建立 API Key，建議喺 <strong>Website restrictions</strong> 限制只准你嘅 GitHub Pages 網址使用。</li>
+            <li>貼上條 Key 儲存即可睇到真實星星評分、價位同營業狀態！</li>
+          </ol>
+          <div class="pt-1 text-[11px] text-gray-500">
+            * 唔入 Key 都可以照用！系統會自動使用免費 <strong>OpenStreetMap</strong> 搵附近餐廳。
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 編輯菜單 -->
+      <div id="tabMenuPanel" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- 新增自訂菜式 -->
+        <form id="addCustomFoodForm" class="p-4 bg-cream border-b border-amber-100 flex flex-col gap-2 shrink-0">
+          <div class="flex gap-2">
+            <input id="customEmojiInput" type="text" maxlength="4" value="🍽️" aria-label="圖示"
+              class="w-14 text-center text-xl rounded-xl border border-amber-200 bg-white py-2 focus:outline-none focus:ring-2 focus:ring-coral" />
+            <input id="customNameInput" type="text" placeholder="輸入新選擇（例如：清湯腩、手卷）" required
+              class="flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral" />
+          </div>
+          <div class="flex gap-2">
+            <select id="customCategoryInput" aria-label="分類"
+              class="flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 focus:outline-none">
+              <option value="港式">港式</option>
+              <option value="粉麵亞洲">粉麵亞洲</option>
+              <option value="日韓">日韓</option>
+              <option value="東南亞">東南亞</option>
+              <option value="西式輕食">西式輕食</option>
+              <option value="特別">特別</option>
+            </select>
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-coral text-white text-xs font-bold hover:bg-coral-dark active:scale-95 transition">
+              ＋ 加入菜單
+            </button>
+          </div>
+        </form>
+
+        <!-- 菜單清單 -->
+        <div id="menuModalList" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2"></div>
+
+        <!-- 底部重設列 -->
+        <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between shrink-0">
+          <button id="resetMenuBtn" type="button" class="text-xs font-bold text-gray-500 hover:text-coral underline">
+            重設預設 46 款
+          </button>
+          <button id="doneSettingsBtn" type="button" class="px-5 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800">
+            完成
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JavaScript 核心邏輯 ================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 🔑 開發者設定區：
+     * 如果你想直接內置 Google Places API (New) Key 放上 GitHub Pages，
+     * 可以貼喺下面雙引號入面（記得喺 Google Cloud Console 設定 Website restriction 保護條 Key！）
+     * 留空的話，App 會自動使用免費嘅 OpenStreetMap 即時搜尋附近真實餐廳。
+     * =========================================================================
+     */
+    const DEFAULT_GOOGLE_API_KEY = "";
+
+    /**
+     * 1. 46 款香港地道晏晝選擇（45 款經典 + 1 款特別 VIP 私房菜）
+     */
+    const DEFAULT_FOODS = [
+      // 特別 (1) - 預設啟用，喺「全部」抽獎池入面抽得到！
+      {
+        id: 'sp_home',
+        name: '去我屋企食飯(call me 96760308)',
+        emoji: '🏠',
+        category: '特別',
+        isSpecialHome: true,
+        phone: '96760308',
+        keyword: '去我屋企食飯',
+        osmTags: [],
+        enabled: true,
+      },
+
+      // 港式 (12)
+      { id: 'hk1',  name: '茶餐廳', emoji: '☕', category: '港式', keyword: '茶餐廳', osmTags: ['茶餐廳', '冰室', 'cafe', 'cha chaan teng'], enabled: true },
+      { id: 'hk2',  name: '點心飲茶', emoji: '🥟', category: '港式', keyword: '點心 酒樓 飲茶', osmTags: ['點心', '酒樓', '酒家', '茶樓', 'dim sum'], enabled: true },
+      { id: 'hk3',  name: '燒味飯', emoji: '🍖', category: '港式', keyword: '燒味 燒臘', osmTags: ['燒味', '燒臘', '叉燒', 'roast'], enabled: true },
+      { id: 'hk4',  name: '車仔麵', emoji: '🥢', category: '港式', keyword: '車仔麵', osmTags: ['車仔麵', '麵'], enabled: true },
+      { id: 'hk5',  name: '雲吞麵', emoji: '🍜', category: '港式', keyword: '雲吞麵', osmTags: ['雲吞', '麵', '粉麵'], enabled: true },
+      { id: 'hk6',  name: '煲仔飯', emoji: '🥘', category: '港式', keyword: '煲仔飯', osmTags: ['煲仔飯', '煲'], enabled: true },
+      { id: 'hk7',  name: '打邊爐', emoji: '🍲', category: '港式', keyword: '打邊爐 火鍋', osmTags: ['火鍋', '邊爐', 'hotpot', '鍋'], enabled: true },
+      { id: 'hk8',  name: '大排檔小炒', emoji: '🔥', category: '港式', keyword: '大排檔 小炒 港式小菜', osmTags: ['小炒', '大排檔', '小菜'], enabled: true },
+      { id: 'hk9',  name: '兩餸飯', emoji: '🍱', category: '港式', keyword: '兩餸飯', osmTags: ['兩餸飯', '餸', '飯'], enabled: true },
+      { id: 'hk10', name: '粥品油器', emoji: '🥣', category: '港式', keyword: '粥店 粥品 腸粉', osmTags: ['粥', '腸粉', 'congee'], enabled: true },
+      { id: 'hk11', name: '牛腩粉麵', emoji: '🐮', category: '港式', keyword: '牛腩麵 清湯腩', osmTags: ['牛腩', '粉麵', '麵'], enabled: true },
+      { id: 'hk12', name: '雞煲', emoji: '🍗', category: '港式', keyword: '雞煲', osmTags: ['雞煲', '煲', '火鍋'], enabled: true },
+
+      // 粉麵亞洲 (9)
+      { id: 'na1', name: '譚仔/米線', emoji: '🍜', category: '粉麵亞洲', keyword: '米線 譚仔 雲南米線', osmTags: ['米線', '譚仔', '三哥', '雲南'], enabled: true },
+      { id: 'na2', name: '台灣牛肉麵', emoji: '🐮', category: '粉麵亞洲', keyword: '台灣牛肉麵 台灣菜', osmTags: ['台灣', '牛肉麵', '台式'], enabled: true },
+      { id: 'na3', name: '台式滷肉飯', emoji: '🧋', category: '粉麵亞洲', keyword: '台灣菜 滷肉飯', osmTags: ['台灣', '滷肉', '台式'], enabled: true },
+      { id: 'na4', name: '螺螄粉', emoji: '🌶️', category: '粉麵亞洲', keyword: '螺螄粉', osmTags: ['螺螄粉', '粉'], enabled: true },
+      { id: 'na5', name: '酸菜魚', emoji: '🐟', category: '粉麵亞洲', keyword: '酸菜魚 川菜', osmTags: ['酸菜魚', '魚', '川'], enabled: true },
+      { id: 'na6', name: '上海菜/小籠包', emoji: '🥟', category: '粉麵亞洲', keyword: '上海菜 小籠包', osmTags: ['上海', '小籠包', '生煎', '餃子'], enabled: true },
+      { id: 'na7', name: '刀削麵', emoji: '🥢', category: '粉麵亞洲', keyword: '刀削麵', osmTags: ['刀削麵', '麵'], enabled: true },
+      { id: 'na8', name: '海南雞飯', emoji: '🍗', category: '粉麵亞洲', keyword: '海南雞飯', osmTags: ['海南雞', '雞飯', '星馬'], enabled: true },
+      { id: 'na9', name: '酸辣粉', emoji: '🌶️', category: '粉麵亞洲', keyword: '酸辣粉 重慶小麵', osmTags: ['酸辣粉', '重慶', '川'], enabled: true },
+
+      // 日韓 (10)
+      { id: 'jk1',  name: '壽司/刺身', emoji: '🍣', category: '日韓', keyword: '壽司 刺身 Sushi', osmTags: ['壽司', 'sushi', '刺身', '壽司郎'], enabled: true },
+      { id: 'jk2',  name: '日本拉麵', emoji: '🍜', category: '日韓', keyword: '日本拉麵 Ramen', osmTags: ['拉麵', 'ramen'], enabled: true },
+      { id: 'jk3',  name: '日式牛肉飯', emoji: '🍚', category: '日韓', keyword: '日式牛肉飯 吉野家 食其家', osmTags: ['丼', '吉野家', 'sukiya', 'japanese'], enabled: true },
+      { id: 'jk4',  name: '炸豬扒定食', emoji: '🍛', category: '日韓', keyword: '吉列豬扒 日式定食', osmTags: ['豬扒', '吉列', '定食', 'japanese'], enabled: true },
+      { id: 'jk5',  name: '烏冬/蕎麥麵', emoji: '🥢', category: '日韓', keyword: '烏冬 蕎麥麵 Udon', osmTags: ['烏冬', 'udon', '蕎麥麵', '丸龜'], enabled: true },
+      { id: 'jk6',  name: '日式燒肉', emoji: '🥩', category: '日韓', keyword: '日式燒肉 燒肉', osmTags: ['燒肉', 'yakiniku', 'japanese'], enabled: true },
+      { id: 'jk7',  name: '韓式炸雞', emoji: '🍗', category: '日韓', keyword: '韓式炸雞', osmTags: ['炸雞', '韓', 'chicken'], enabled: true },
+      { id: 'jk8',  name: '韓國菜/石鍋拌飯', emoji: '🥘', category: '日韓', keyword: '韓國菜 石鍋拌飯', osmTags: ['韓', 'korean', '拌飯'], enabled: true },
+      { id: 'jk9',  name: '部隊鍋', emoji: '🍲', category: '日韓', keyword: '部隊鍋 韓國菜', osmTags: ['韓', '鍋', 'korean'], enabled: true },
+      { id: 'jk10', name: '飯糰/便當', emoji: '🍙', category: '日韓', keyword: '飯糰 日式便當 華御結', osmTags: ['飯糰', '便當', '華御結', 'onigiri'], enabled: true },
+
+      // 東南亞 (5)
+      { id: 'se1', name: '泰國菜', emoji: '🍛', category: '東南亞', keyword: '泰國菜 Thai', osmTags: ['泰', 'thai'], enabled: true },
+      { id: 'se2', name: '越南河粉', emoji: '🍲', category: '東南亞', keyword: '越南河粉 Pho', osmTags: ['越', '河粉', 'pho', 'vietnamese'], enabled: true },
+      { id: 'se3', name: '星馬肉骨茶', emoji: '🍖', category: '東南亞', keyword: '肉骨茶 星馬菜 馬來西亞菜', osmTags: ['肉骨茶', '星馬', '新加坡', '馬來', '喇沙'], enabled: true },
+      { id: 'se4', name: '印度咖喱', emoji: '🍛', category: '東南亞', keyword: '印度咖喱 印度菜', osmTags: ['印度', 'indian', 'curry'], enabled: true },
+      { id: 'se5', name: '印尼菜', emoji: '🍢', category: '東南亞', keyword: '印尼菜 巴東牛肉', osmTags: ['印尼', 'indonesian'], enabled: true },
+
+      // 西式輕食 (9)
+      { id: 'ws1', name: '漢堡包', emoji: '🍔', category: '西式輕食', keyword: '漢堡包 Burger', osmTags: ['burger', '漢堡', 'five guys', 'shake shack'], enabled: true },
+      { id: 'ws2', name: '意粉/Pizza', emoji: '🍝', category: '西式輕食', keyword: '意粉 Pizza 意大利菜', osmTags: ['意粉', 'pasta', 'pizza', 'italian', '西餐'], enabled: true },
+      { id: 'ws3', name: '西餐牛扒', emoji: '🥩', category: '西式輕食', keyword: '西餐 牛扒 扒房', osmTags: ['牛扒', '扒房', 'steak', '西餐'], enabled: true },
+      { id: 'ws4', name: '沙律/健康碗', emoji: '🥗', category: '西式輕食', keyword: '沙律 Poke Bowl 輕食', osmTags: ['poke', 'salad', '沙律', '輕食'], enabled: true },
+      { id: 'ws5', name: '三文治/貝果', emoji: '🥪', category: '西式輕食', keyword: '三文治 Bagel 麵包店', osmTags: ['sandwich', 'bagel', '三文治', 'cafe'], enabled: true },
+      { id: 'ws6', name: 'All Day Breakfast', emoji: '🥐', category: '西式輕食', keyword: 'All Day Breakfast Cafe', osmTags: ['cafe', 'coffee', '咖啡'], enabled: true },
+      { id: 'ws7', name: '墨西哥Taco', emoji: '🌮', category: '西式輕食', keyword: '墨西哥菜 Taco Mexican', osmTags: ['taco', 'mexican', '墨西哥'], enabled: true },
+      { id: 'ws8', name: '快餐店', emoji: '🍟', category: '西式輕食', keyword: '麥當勞 KFC 大家樂 快餐', osmTags: ['麥當勞', 'mcdonald', 'kfc', '大家樂', '大快活', '美心'], enabled: true },
+      { id: 'ws9', name: 'Cafe輕食', emoji: '☕', category: '西式輕食', keyword: 'Cafe 咖啡店 輕食', osmTags: ['cafe', 'coffee', '咖啡'], enabled: true },
+    ];
+
+    const CATEGORIES = ['全部', '港式', '粉麵亞洲', '日韓', '東南亞', '西式輕食', '特別'];
+
+    // 15 個香港主要地區精準座標
+    const HK_DISTRICTS = {
+      central:       { name: '中環', lat: 22.2819, lng: 114.1583 },
+      causeway_bay:  { name: '銅鑼灣', lat: 22.2800, lng: 114.1850 },
+      wan_chai:      { name: '灣仔', lat: 22.2775, lng: 114.1722 },
+      tsim_sha_tsui: { name: '尖沙咀', lat: 22.2988, lng: 114.1722 },
+      mong_kok:      { name: '旺角', lat: 22.3193, lng: 114.1694 },
+      yau_ma_tei:    { name: '油麻地', lat: 22.3132, lng: 114.1706 },
+      kwun_tong:     { name: '觀塘', lat: 22.3121, lng: 114.2255 },
+      kowloon_bay:   { name: '九龍灣', lat: 22.3232, lng: 114.2141 },
+      kwai_fong:     { name: '葵芳', lat: 22.3569, lng: 114.1279 },
+      tsuen_wan:     { name: '荃灣', lat: 22.3713, lng: 114.1135 },
+      sha_tin:       { name: '沙田', lat: 22.3820, lng: 114.1880 },
+      tai_po:        { name: '大埔', lat: 22.4508, lng: 114.1642 },
+      tuen_mun:      { name: '屯門', lat: 22.3908, lng: 113.9725 },
+      yuen_long:     { name: '元朗', lat: 22.4445, lng: 114.0222 },
+      tseung_kwan_o: { name: '將軍澳', lat: 22.3074, lng: 114.2600 },
+    };
+
+    // 抵死廣東話評語
+    function getCantoneseCommentary(food) {
+      if (food.isSpecialHome) {
+        return '嘩！抽中隱藏 VIP 私房菜！快啲打畀我開飯啦～ 🎉';
+      }
+      const special = {
+        '打邊爐': '呢個時間食打邊爐，夠晒豪氣！記得唔好搞到成身味先返工呀 😆',
+        '兩餸飯': '兩餸飯係香港打工仔嘅浪漫，今日要唔要加多隻雞髀？🍗',
+        '譚仔/米線': '十小辣走芽菜定三小辣？今日就靠碗米線續命！🍜',
+        '茶餐廳': '凍檸茶少甜多冰！入茶記唔使諗，常餐定碟頭飯一樣咁正 ☕',
+        '燒味飯': '叉燒油雞雙拼加色！快靚正首選 🍖',
+        '快餐店': '偶爾放縱下食快餐，快樂就係咁簡單 🍟',
+        '壽司/刺身': '食返幾碟壽司獎勵下辛苦做嘢嘅自己先！🍣',
+        '沙律/健康碗': '今日行健康路線！食完感覺輕咗兩磅 🥗',
+      };
+      if (special[food.name]) return special[food.name];
+
+      const templates = [
+        `天意難違！今日晏晝就食「${food.name}」啦！✨`,
+        `呢個鐘數食「${food.name}」，啱晒胃口！即刻睇下附近有咩揀 👇`,
+        `三軸齊中「${food.name}」！唔好再猶豫喇，出發開餐！🏃`,
+        `今日食「${food.name}」，食飽先有力撐埋下半場！💪`,
+      ];
+      return templates[Math.floor(Math.random() * templates.length)];
+    }
+
+    /**
+     * 2. 應用程式狀態
+     */
+    const STORAGE_KEYS = {
+      FOODS: 'hk_lunch_slot_foods_v3',
+      API_KEY: 'hk_lunch_slot_gmaps_key_v3',
+      SOUND: 'hk_lunch_slot_sound_v3',
+    };
+
+    let state = {
+      foods: [],
+      selectedCategory: '全部',
+      radius: 1000,
+      isSpinning: false,
+      soundEnabled: true,
+      googleApiKey: '',
+      location: {
+        lat: HK_DISTRICTS.mong_kok.lat,
+        lng: HK_DISTRICTS.mong_kok.lng,
+        label: HK_DISTRICTS.mong_kok.name,
+        isGps: false,
+      },
+      lastDrawnFood: null,
+      currentRestaurants: [],
+      activeSettingsTab: 'api',
+    };
+
+    const els = {
+      categoryPills: document.getElementById('categoryPills'),
+      poolCountLabel: document.getElementById('poolCountLabel'),
+      reel1: document.getElementById('reel1'),
+      reel2: document.getElementById('reel2'),
+      reel3: document.getElementById('reel3'),
+      resultBanner: document.getElementById('resultBanner'),
+      bannerEmoji: document.getElementById('bannerEmoji'),
+      bannerCategory: document.getElementById('bannerCategory'),
+      bannerTitle: document.getElementById('bannerTitle'),
+      bannerComment: document.getElementById('bannerComment'),
+      bannerSpinAgainBtn: document.getElementById('bannerSpinAgainBtn'),
+      spinBtn: document.getElementById('spinBtn'),
+      soundToggleBtn: document.getElementById('soundToggleBtn'),
+      districtSelect: document.getElementById('districtSelect'),
+      getGpsBtn: document.getElementById('getGpsBtn'),
+      getGpsBtnText: document.getElementById('getGpsBtnText'),
+      gpsStatusBadge: document.getElementById('gpsStatusBadge'),
+      resultsSection: document.getElementById('resultsSection'),
+      normalResultsHeader: document.getElementById('normalResultsHeader'),
+      normalFooterActions: document.getElementById('normalFooterActions'),
+      resultDishEmoji: document.getElementById('resultDishEmoji'),
+      resultDishName: document.getElementById('resultDishName'),
+      resultSubtext: document.getElementById('resultSubtext'),
+      dataSourceBadge: document.getElementById('dataSourceBadge'),
+      listControlsRow: document.getElementById('listControlsRow'),
+      pickRandomRestBtn: document.getElementById('pickRandomRestBtn'),
+      refreshSearchBtn: document.getElementById('refreshSearchBtn'),
+      infoBanner: document.getElementById('infoBanner'),
+      infoBannerText: document.getElementById('infoBannerText'),
+      restaurantList: document.getElementById('restaurantList'),
+      spinAgainBtn: document.getElementById('spinAgainBtn'),
+      openAllMapsLink: document.getElementById('openAllMapsLink'),
+      openAllMapsLabel: document.getElementById('openAllMapsLabel'),
+      apiKeyDot: document.getElementById('apiKeyDot'),
+      // Settings Modal
+      settingsModal: document.getElementById('settingsModal'),
+      tabApiBtn: document.getElementById('tabApiBtn'),
+      tabMenuBtn: document.getElementById('tabMenuBtn'),
+      tabMenuCount: document.getElementById('tabMenuCount'),
+      tabApiPanel: document.getElementById('tabApiPanel'),
+      tabMenuPanel: document.getElementById('tabMenuPanel'),
+      googleApiKeyInput: document.getElementById('googleApiKeyInput'),
+      menuModalList: document.getElementById('menuModalList'),
+      addCustomFoodForm: document.getElementById('addCustomFoodForm'),
+      customEmojiInput: document.getElementById('customEmojiInput'),
+      customNameInput: document.getElementById('customNameInput'),
+      customCategoryInput: document.getElementById('customCategoryInput'),
+    };
+
+    /**
+     * 3. Web Audio API 合成街機音效
+     */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'triangle', volume = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    function playWinFanfare(isVip = false) {
+      if (!state.soundEnabled) return;
+      const notes = isVip
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+        : [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 0.24, 'triangle', 0.11), idx * 85);
+      });
+    }
+
+    /**
+     * 4. Toast 通知（無 alert）
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'success' ? 'bg-emerald-600 text-white' :
+        type === 'error' ? 'bg-rose-600 text-white' :
+        'bg-gray-900 text-white';
+
+      toast.className = `${bgClass} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-center transition-all duration-300 opacity-0 -translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * 5. 初始化與狀態管理
+     */
+    function getEffectiveApiKey() {
+      return (state.googleApiKey || DEFAULT_GOOGLE_API_KEY || '').trim();
+    }
+
+    function initDistricts() {
+      els.districtSelect.innerHTML = '';
+      Object.entries(HK_DISTRICTS).forEach(([key, d]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = d.name;
+        if (key === 'mong_kok') opt.selected = true;
+        els.districtSelect.appendChild(opt);
+      });
+    }
+
+    function updateRadiusUI() {
+      document.querySelectorAll('.radius-btn').forEach(btn => {
+        const r = Number(btn.dataset.radius);
+        if (r === state.radius) {
+          btn.className = 'radius-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-coral text-white shadow-xs transition';
+        } else {
+          btn.className = 'radius-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition';
+        }
+      });
+    }
+
+    function loadState() {
+      initDistricts();
+
+      try {
+        const savedFoods = localStorage.getItem(STORAGE_KEYS.FOODS);
+        state.foods = savedFoods ? JSON.parse(savedFoods) : JSON.parse(JSON.stringify(DEFAULT_FOODS));
+      } catch {
+        state.foods = JSON.parse(JSON.stringify(DEFAULT_FOODS));
+      }
+
+      state.googleApiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+      const savedSound = localStorage.getItem(STORAGE_KEYS.SOUND);
+      state.soundEnabled = savedSound === null ? true : savedSound === 'true';
+
+      updateSoundUI();
+      updateApiKeyIndicator();
+      updateRadiusUI();
+      renderCategoryPills();
+      updatePoolCount();
+    }
+
+    function saveFoods() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FOODS, JSON.stringify(state.foods));
+      } catch {}
+    }
+
+    function updateSoundUI() {
+      els.soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+
+    function updateApiKeyIndicator() {
+      els.apiKeyDot.classList.toggle('hidden', !getEffectiveApiKey());
+    }
+
+    function getActivePool() {
+      return state.foods.filter(item => {
+        if (!item.enabled) return false;
+        if (state.selectedCategory === '全部') return true;
+        return item.category === state.selectedCategory;
+      });
+    }
+
+    function updatePoolCount() {
+      els.poolCountLabel.textContent = `候選池：${getActivePool().length} 款選擇`;
+      els.tabMenuCount.textContent = state.foods.length;
+    }
+
+    function renderCategoryPills() {
+      els.categoryPills.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const isActive = state.selectedCategory === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat === '特別' ? '✨ 特別' : cat;
+        btn.className = isActive
+          ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-coral text-white shadow-sm transition'
+          : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border border-amber-200/80 hover:bg-amber-50 transition';
+
+        btn.addEventListener('click', () => {
+          if (state.isSpinning) return;
+          state.selectedCategory = cat;
+          renderCategoryPills();
+          updatePoolCount();
+          playTone(440, 0.05, 'sine', 0.05);
+        });
+
+        els.categoryPills.appendChild(btn);
+      });
+    }
+
+    /**
+     * 6. 三軸老虎機滾動邏輯（三軸齊中同一款選擇）
+     */
+    const ITEM_HEIGHT = 112;
+
+    function createReelCellHtml(food, isWinner = false) {
+      const displayName = food.isSpecialHome ? '去我屋企食飯' : food.name;
+      return `
+        <span class="text-4xl leading-none">${escapeHtml(food.emoji)}</span>
+        <span class="text-[11px] font-black leading-tight line-clamp-2 ${isWinner ? 'text-coral' : 'text-gray-800'}">
+          ${escapeHtml(displayName)}
+        </span>
+      `;
+    }
+
+    function buildReelStrip(reelEl, itemsHtml) {
+      reelEl.style.transition = 'none';
+      reelEl.style.transform = 'translateY(0px)';
+      reelEl.innerHTML = itemsHtml.map(html => `<div class="reel-item">${html}</div>`).join('');
+    }
+
+    function spinReel(reelEl, finalIndex, durationMs) {
+      void reelEl.offsetHeight;
+      reelEl.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 1.04, 0.3, 1)`;
+      reelEl.style.transform = `translateY(-${finalIndex * ITEM_HEIGHT}px)`;
+    }
+
+    function setBulbsFast(fast) {
+      document.querySelectorAll('.bulb').forEach(b => b.classList.toggle('bulb-fast', fast));
+    }
+
+    function startSpin() {
+      if (state.isSpinning) return;
+      const pool = getActivePool();
+      if (pool.length === 0) {
+        showToast('呢個分類暫時冇啟用任何選擇，去「編輯菜單」揀返啲先！', 'error');
+        return;
+      }
+
+      state.isSpinning = true;
+      els.spinBtn.disabled = true;
+      els.spinBtn.innerHTML = '<span>滾動中... 🤞</span>';
+      els.resultBanner.classList.add('hidden');
+      setBulbsFast(true);
+
+      const chosenFood = pool[Math.floor(Math.random() * pool.length)];
+      state.lastDrawnFood = chosenFood;
+
+      const counts = [15, 22, 29];
+      const reels = [els.reel1, els.reel2, els.reel3];
+
+      reels.forEach((reelEl, idx) => {
+        const items = [];
+        for (let i = 0; i < counts[idx]; i++) {
+          const randFood = pool[Math.floor(Math.random() * pool.length)];
+          items.push(createReelCellHtml(randFood, false));
+        }
+        items.push(createReelCellHtml(chosenFood, true));
+        buildReelStrip(reelEl, items);
+      });
+
+      let tickCount = 0;
+      const tickInterval = setInterval(() => {
+        tickCount++;
+        playTone(250 + (tickCount % 4) * 35, 0.04, 'square', 0.03);
+        if (tickCount > 19) clearInterval(tickInterval);
+      }, 95);
+
+      requestAnimationFrame(() => {
+        spinReel(els.reel1, counts[0], 1100);
+        spinReel(els.reel2, counts[1], 1650);
+        spinReel(els.reel3, counts[2], 2200);
+      });
+
+      setTimeout(() => playTone(520, 0.09, 'triangle', 0.09), 1100);
+      setTimeout(() => playTone(640, 0.09, 'triangle', 0.09), 1650);
+
+      setTimeout(() => {
+        clearInterval(tickInterval);
+        setBulbsFast(false);
+
+        const isVip = Boolean(chosenFood.isSpecialHome);
+        playWinFanfare(isVip);
+        launchConfetti(isVip ? 130 : 60);
+
+        // 顯示結果橫幅
+        els.bannerEmoji.textContent = chosenFood.emoji;
+        els.bannerCategory.textContent = chosenFood.category;
+        els.bannerTitle.textContent = chosenFood.name;
+        els.bannerComment.textContent = getCantoneseCommentary(chosenFood);
+        els.resultBanner.classList.remove('hidden');
+
+        state.isSpinning = false;
+        els.spinBtn.disabled = false;
+        els.spinBtn.innerHTML = '<span>🎰 撳掣幫我揀！</span>';
+
+        // 判斷：特別 VIP 私房菜 vs 搜尋附近餐廳
+        if (isVip) {
+          renderSpecialHomeVipCard(chosenFood);
+        } else {
+          searchNearbyRestaurants(chosenFood);
+        }
+      }, 2250);
+    }
+
+    /**
+     * 7. 特別 VIP 邀請卡：抽中「去我屋企食飯(call me 96760308)」時顯示
+     */
+    function renderSpecialHomeVipCard(food) {
+      els.resultsSection.classList.remove('hidden');
+      els.resultsSection.classList.add('flex');
+      els.normalResultsHeader.classList.add('hidden');
+      els.listControlsRow.classList.add('hidden');
+      els.infoBanner.classList.add('hidden');
+      els.normalFooterActions.classList.add('hidden');
+
+      const phone = food.phone || '96760308';
+      const waUrl = `https://wa.me/852${encodeURIComponent(phone)}?text=%E6%88%91%E6%8A%BD%E4%B8%AD%E5%92%97%E5%8E%BB%E4%BD%A0%E5%B1%8B%E4%BC%81%E9%A3%9F%E9%A3%AF%EF%BC%81%E4%BB%8A%E6%97%A5%E6%9C%89%E4%B9%9C%E9%A3%9F%EF%BC%9F`;
+
+      els.restaurantList.innerHTML = `
+        <article class="card-enter vip-card rounded-3xl p-5 border-2 border-amber-400 flex flex-col items-center text-center gap-3.5 relative overflow-hidden">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-amber-950 text-xs font-black shadow-xs">
+            <span>🎉 隱藏大獎 · VIP 私房菜</span>
+          </div>
+
+          <div class="text-5xl leading-none">🏠✨</div>
+
+          <div>
+            <h2 class="text-xl font-black text-gray-900 leading-snug">
+              去我屋企食飯 (call me ${escapeHtml(phone)})
+            </h2>
+            <p class="text-xs font-medium text-amber-900/90 mt-1.5 leading-relaxed">
+              今日唔使同人迫！即刻打畀我或者 WhatsApp 預約開飯～
+            </p>
+          </div>
+
+          <div class="w-full flex flex-col gap-2.5 pt-1">
+            <a href="tel:${escapeHtml(phone)}"
+              class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coral-dark text-white font-black text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+              <span>📞 即刻打畀我 (${escapeHtml(phone)})</span>
+            </a>
+
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+              class="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+              <span>💬 WhatsApp 預約</span>
+            </a>
+
+            <button type="button" id="vipSpinAgainBtn"
+              class="w-full py-2.5 px-4 rounded-2xl bg-white/80 hover:bg-white border border-amber-300 text-amber-900 font-bold text-xs active:scale-95 transition">
+              唔好意思住，再抽過 🎰
+            </button>
+          </div>
+        </article>
+      `;
+
+      document.getElementById('vipSpinAgainBtn')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(startSpin, 220);
+      });
+
+      setTimeout(() => {
+        els.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 150);
+    }
+
+    /**
+     * 8. 雙引擎附近餐廳搜尋 (Google Places API New -> OpenStreetMap Overpass -> Fallback)
+     */
+    async function searchNearbyRestaurants(food) {
+      els.resultsSection.classList.remove('hidden');
+      els.resultsSection.classList.add('flex');
+      els.normalResultsHeader.classList.remove('hidden');
+      els.normalFooterActions.classList.remove('hidden');
+
+      els.resultDishEmoji.textContent = food.emoji;
+      els.resultDishName.textContent = food.name;
+      els.resultSubtext.textContent = `正在搜尋「${state.location.label}」${formatRadius(state.radius)} 內嘅餐廳...`;
+      els.dataSourceBadge.textContent = '搜尋中...';
+      els.dataSourceBadge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-100 text-amber-800';
+      els.infoBanner.classList.add('hidden');
+      els.listControlsRow.classList.add('hidden');
+      state.currentRestaurants = [];
+
+      const mapsFallbackUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(food.name + ' ' + state.location.label)}`;
+      els.openAllMapsLink.href = mapsFallbackUrl;
+      els.openAllMapsLabel.textContent = `🗺️ 直接喺 Google Maps 搵附近「${food.name}」`;
+
+      // Loading 骨架畫面
+      els.restaurantList.innerHTML = [1, 2, 3].map(() => `
+        <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm animate-pulse">
+          <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+          <div class="h-3 bg-gray-100 rounded w-1/2 mb-3"></div>
+          <div class="h-9 bg-gray-100 rounded-xl w-full"></div>
+        </div>
+      `).join('');
+
+      setTimeout(() => {
+        els.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 150);
+
+      const apiKey = getEffectiveApiKey();
+
+      // 引擎 1：Google Places API (New)
+      if (apiKey) {
+        try {
+          const places = await fetchGooglePlaces(food, state.location, state.radius, apiKey);
+          if (places.length > 0) {
+            state.currentRestaurants = places;
+            els.dataSourceBadge.textContent = 'Google 即時數據';
+            els.dataSourceBadge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700';
+            els.resultSubtext.textContent = `喺「${state.location.label}」附近搵到 ${places.length} 間真實餐廳`;
+            els.listControlsRow.classList.remove('hidden');
+            renderRestaurantCards(places);
+            return;
+          } else {
+            showInfoBanner(`喺 ${formatRadius(state.radius)} 內搵唔到相關「${food.name}」，可以試下放大搜尋範圍，或者直接撳下面去 Google Maps 睇！`);
+          }
+        } catch (err) {
+          console.error('Google Places API 錯誤：', err);
+          showInfoBanner(`Google Places API 請求失敗（${err.message}），已自動切換去免費 OpenStreetMap 搜尋。`);
+        }
+      }
+
+      // 引擎 2：免費免設定 OpenStreetMap Overpass API
+      try {
+        const osmResult = await fetchOverpassPlaces(food, state.location, state.radius);
+        if (osmResult.places.length > 0) {
+          state.currentRestaurants = osmResult.places;
+          els.dataSourceBadge.textContent = 'OpenStreetMap 免費數據';
+          els.dataSourceBadge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-sky-100 text-sky-700';
+          els.resultSubtext.textContent = osmResult.exactMatched
+            ? `喺「${state.location.label}」${formatRadius(state.radius)} 內搵到 ${osmResult.places.length} 間相關餐廳`
+            : `免費地圖未標記晒「${food.name}」，為你列出附近最近嘅 ${osmResult.places.length} 間餐廳`;
+          els.listControlsRow.classList.remove('hidden');
+
+          if (!apiKey) {
+            showInfoBanner(`目前使用 <strong>OpenStreetMap 免費即時數據</strong>。想睇埋 Google 真實評分同營業狀態，可撳右上角 ⚙️ 輸入 API Key。`);
+          }
+          renderRestaurantCards(osmResult.places);
+          return;
+        }
+      } catch (err) {
+        console.warn('Overpass API 錯誤：', err);
+      }
+
+      // 優雅降級 Fallback
+      els.dataSourceBadge.textContent = '地圖直連模式';
+      els.dataSourceBadge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-gray-100 text-gray-600';
+      els.resultSubtext.textContent = `免費地圖伺服器暫時繁忙或附近未有紀錄`;
+      els.restaurantList.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 border border-amber-200 text-center flex flex-col items-center gap-3 shadow-sm">
+          <div class="text-4xl">🗺️</div>
+          <div class="text-sm font-black text-gray-800">即刻喺 Google Maps 睇「${escapeHtml(state.location.label)}」附近嘅${escapeHtml(food.name)}</div>
+          <p class="text-xs text-gray-500 leading-relaxed">
+            撳下面個掣可以直接跳去 Google Maps 睇最新評分、相片同點行過去！
+          </p>
+        </div>
+      `;
+    }
+
+    function showInfoBanner(html) {
+      els.infoBannerText.innerHTML = html;
+      els.infoBanner.classList.remove('hidden');
+    }
+
+    async function fetchGooglePlaces(food, loc, radius, apiKey) {
+      const endpoint = 'https://places.googleapis.com/v1/places:searchText';
+      const body = {
+        textQuery: food.keyword,
+        languageCode: 'zh-HK',
+        maxResultCount: 8,
+        locationBias: {
+          circle: {
+            center: { latitude: loc.lat, longitude: loc.lng },
+            radius: Number(radius),
+          },
+        },
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.currentOpeningHours,places.priceLevel,places.googleMapsUri,places.location',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        if (res.status === 403) throw new Error('403 權限不足，請確認已啟用 Places API (New)');
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      if (!data.places || !Array.isArray(data.places)) return [];
+
+      const priceMap = {
+        PRICE_LEVEL_FREE: '免費',
+        PRICE_LEVEL_INEXPENSIVE: '$',
+        PRICE_LEVEL_MODERATE: '$$',
+        PRICE_LEVEL_EXPENSIVE: '$$$',
+        PRICE_LEVEL_VERY_EXPENSIVE: '$$$$',
+      };
+
+      return data.places.map(p => {
+        const pLat = p.location?.latitude ?? loc.lat;
+        const pLng = p.location?.longitude ?? loc.lng;
+        const distM = haversineMeters(loc.lat, loc.lng, pLat, pLng);
+        const openNow = p.currentOpeningHours?.openNow;
+
+        return {
+          name: p.displayName?.text || '未命名餐廳',
+          rating: p.rating ?? null,
+          reviewCount: p.userRatingCount ?? null,
+          openStatus: openNow === true ? 'open' : openNow === false ? 'closed' : 'unknown',
+          priceText: priceMap[p.priceLevel] || '',
+          distanceM: distM,
+          address: p.formattedAddress || loc.label,
+          mapsUrl: p.googleMapsUri || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.displayName?.text || food.name)}`,
+        };
+      }).sort((a, b) => a.distanceM - b.distanceM);
+    }
+
+    async function fetchOverpassPlaces(food, loc, radius) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+      const query = `[out:json][timeout:6];(node["amenity"~"restaurant|fast_food|cafe"](around:${radius},${loc.lat},${loc.lng});way["amenity"~"restaurant|fast_food|cafe"](around:${radius},${loc.lat},${loc.lng}););out center 50;`;
+
+      const res = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(query),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error(`Overpass HTTP ${res.status}`);
+      const data = await res.json();
+
+      const raw = (data.elements || [])
+        .filter(el => el.tags && (el.tags['name:zh'] || el.tags['name:zh-Hant'] || el.tags.name))
+        .map(el => {
+          const lat = el.lat ?? el.center?.lat ?? loc.lat;
+          const lon = el.lon ?? el.center?.lon ?? loc.lng;
+          const name = el.tags['name:zh'] || el.tags['name:zh-Hant'] || el.tags.name;
+          const cuisine = (el.tags.cuisine || '').toLowerCase();
+          const searchStr = `${name} ${el.tags.name || ''} ${cuisine}`.toLowerCase();
+
+          const tags = food.osmTags && food.osmTags.length > 0 ? food.osmTags : [food.name];
+          let matchScore = 0;
+          tags.forEach(t => {
+            if (searchStr.includes(t.toLowerCase())) matchScore += 10;
+          });
+
+          const distM = haversineMeters(loc.lat, loc.lng, lat, lon);
+          const addr = el.tags['addr:full'] || el.tags['addr:street'] || (el.tags.cuisine ? `菜式：${el.tags.cuisine}` : `${loc.label}附近`);
+
+          return {
+            name,
+            rating: null,
+            reviewCount: null,
+            openStatus: 'unknown',
+            priceText: '',
+            distanceM: distM,
+            address: addr,
+            matchScore,
+            mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + loc.label)}`,
+          };
+        });
+
+      const uniqueMap = new Map();
+      raw.forEach(item => {
+        if (!uniqueMap.has(item.name) || uniqueMap.get(item.name).distanceM > item.distanceM) {
+          uniqueMap.set(item.name, item);
+        }
+      });
+      const unique = Array.from(uniqueMap.values());
+
+      unique.sort((a, b) => {
+        if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+        return a.distanceM - b.distanceM;
+      });
+
+      return {
+        places: unique.slice(0, 8),
+        exactMatched: unique.some(u => u.matchScore > 0),
+      };
+    }
+
+    /**
+     * 9. 渲染餐廳卡片與「幫我再揀一間」
+     */
+    function renderRestaurantCards(places) {
+      els.restaurantList.innerHTML = '';
+
+      places.forEach((p, idx) => {
+        const walkMins = Math.max(1, Math.round(p.distanceM / 75));
+        const distText = p.distanceM >= 1000
+          ? `${(p.distanceM / 1000).toFixed(1)} 公里`
+          : `${Math.round(p.distanceM)} 米`;
+
+        const statusBadge =
+          p.openStatus === 'open'
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">營業中</span>`
+            : p.openStatus === 'closed'
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">已休息</span>`
+            : '';
+
+        const priceBadge = p.priceText
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600">${escapeHtml(p.priceText)}</span>`
+          : '';
+
+        const ratingHtml = p.rating
+          ? `<div class="inline-flex items-center gap-1 text-xs font-bold text-amber-600">
+               <span>⭐ ${p.rating.toFixed(1)}</span>
+               ${p.reviewCount ? `<span class="text-gray-400 font-normal">(${p.reviewCount})</span>` : ''}
+             </div>`
+          : `<span class="text-[11px] text-gray-400">撳下面去地圖睇評分</span>`;
+
+        const card = document.createElement('article');
+        card.id = `rest-card-${idx}`;
+        card.className = 'card-enter bg-white rounded-2xl p-4 border-2 border-amber-200/70 shadow-sm flex flex-col gap-2.5 transition-all';
+        card.style.animationDelay = `${idx * 55}ms`;
+        card.style.opacity = '0';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="picked-badge hidden text-[10px] font-black text-coral mb-0.5">🎯 命運之選！就去呢間啦！</div>
+              <h3 class="text-base font-black text-gray-900 leading-snug truncate">${escapeHtml(p.name)}</h3>
+              <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                ${ratingHtml}
+                ${priceBadge}
+                ${statusBadge}
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <div class="text-xs font-black text-gray-800">${distText}</div>
+              <div class="text-[11px] text-gray-400">行約 ${walkMins} 分鐘</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-gray-500 leading-relaxed flex items-start gap-1">
+            <span class="shrink-0">📍</span>
+            <span>${escapeHtml(p.address)}</span>
+          </p>
+
+          <a href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer"
+            class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-98 transition">
+            <span>🗺️ 導航</span>
+          </a>
+        `;
+
+        els.restaurantList.appendChild(card);
+      });
+    }
+
+    els.pickRandomRestBtn.addEventListener('click', () => {
+      if (state.currentRestaurants.length === 0) return;
+
+      document.querySelectorAll('#restaurantList article').forEach(el => {
+        el.classList.remove('picked-card');
+        el.querySelector('.picked-badge')?.classList.add('hidden');
+      });
+
+      const randomIdx = Math.floor(Math.random() * state.currentRestaurants.length);
+      const chosenCard = document.getElementById(`rest-card-${randomIdx}`);
+      const chosenRest = state.currentRestaurants[randomIdx];
+
+      if (chosenCard) {
+        chosenCard.classList.add('picked-card');
+        chosenCard.querySelector('.picked-badge')?.classList.remove('hidden');
+        chosenCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        playWinFanfare(false);
+        showToast(`🎯 就決定去「${chosenRest.name}」啦！`, 'success');
+      }
+    });
+
+    els.refreshSearchBtn.addEventListener('click', () => {
+      if (state.lastDrawnFood && !state.lastDrawnFood.isSpecialHome) {
+        searchNearbyRestaurants(state.lastDrawnFood);
+      }
+    });
+
+    /**
+     * 10. 工具函式
+     */
+    function formatRadius(r) {
+      return r >= 1000 ? `${r / 1000}km` : `${r}m`;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * 11. 定位與半徑事件
+     */
+    els.districtSelect.addEventListener('change', e => {
+      const d = HK_DISTRICTS[e.target.value];
+      if (!d) return;
+      state.location = { lat: d.lat, lng: d.lng, label: d.name, isGps: false };
+      els.gpsStatusBadge.classList.add('hidden');
+      showToast(`已切換位置去「${d.name}」📍`);
+      if (state.lastDrawnFood && !state.lastDrawnFood.isSpecialHome) {
+        searchNearbyRestaurants(state.lastDrawnFood);
+      }
+    });
+
+    document.querySelectorAll('.radius-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.radius = Number(btn.dataset.radius);
+        updateRadiusUI();
+        playTone(480, 0.05, 'sine', 0.05);
+        if (state.lastDrawnFood && !state.lastDrawnFood.isSpecialHome) {
+          searchNearbyRestaurants(state.lastDrawnFood);
+        }
+      });
+    });
+
+    els.getGpsBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('你嘅瀏覽器唔支援 GPS 定位，請用左邊揀區', 'error');
+        return;
+      }
+
+      els.getGpsBtnText.textContent = '定位中...';
+      els.getGpsBtn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          state.location = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            label: '目前位置',
+            isGps: true,
+          };
+          els.gpsStatusBadge.classList.remove('hidden');
+          els.getGpsBtnText.textContent = '已更新';
+          els.getGpsBtn.disabled = false;
+          showToast('成功拎到你嘅 GPS 位置！📡', 'success');
+          if (state.lastDrawnFood && !state.lastDrawnFood.isSpecialHome) {
+            searchNearbyRestaurants(state.lastDrawnFood);
+          }
+        },
+        () => {
+          els.getGpsBtnText.textContent = '用我目前位置';
+          els.getGpsBtn.disabled = false;
+          showToast('拎唔到 GPS 權限，可以照用左邊地區選單！', 'error');
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    });
+
+    /**
+     * 12. 設定 Modal（雙分頁：API Key + 菜單管理）
+     */
+    function switchSettingsTab(tab) {
+      state.activeSettingsTab = tab;
+      const isApi = tab === 'api';
+
+      els.tabApiPanel.classList.toggle('hidden', !isApi);
+      els.tabMenuPanel.classList.toggle('hidden', isApi);
+
+      els.tabApiBtn.className = isApi
+        ? 'flex-1 py-2 rounded-xl text-xs font-black bg-coral text-white shadow-xs transition'
+        : 'flex-1 py-2 rounded-xl text-xs font-black bg-white text-gray-600 border border-gray-200 transition';
+
+      els.tabMenuBtn.className = !isApi
+        ? 'flex-1 py-2 rounded-xl text-xs font-black bg-coral text-white shadow-xs transition'
+        : 'flex-1 py-2 rounded-xl text-xs font-black bg-white text-gray-600 border border-gray-200 transition';
+
+      if (!isApi) renderMenuModalList();
+    }
+
+    function openSettingsModal(defaultTab = 'api') {
+      els.googleApiKeyInput.value = state.googleApiKey;
+      switchSettingsTab(defaultTab);
+      els.settingsModal.classList.remove('hidden');
+    }
+
+    const closeSettingsModal = () => els.settingsModal.classList.add('hidden');
+
+    document.getElementById('openSettingsModalBtn').addEventListener('click', () => openSettingsModal('api'));
+    document.getElementById('openMenuShortcutBtn').addEventListener('click', () => openSettingsModal('menu'));
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
+    document.getElementById('doneSettingsBtn').addEventListener('click', closeSettingsModal);
+    els.settingsModal.addEventListener('click', e => { if (e.target === els.settingsModal) closeSettingsModal(); });
+    els.tabApiBtn.addEventListener('click', () => switchSettingsTab('api'));
+    els.tabMenuBtn.addEventListener('click', () => switchSettingsTab('menu'));
+
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      const key = els.googleApiKeyInput.value.trim();
+      state.googleApiKey = key;
+      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+      updateApiKeyIndicator();
+      closeSettingsModal();
+      showToast(key ? '已儲存 Google API Key！🚀' : '已清除 API Key', 'success');
+      if (state.lastDrawnFood && !state.lastDrawnFood.isSpecialHome) {
+        searchNearbyRestaurants(state.lastDrawnFood);
+      }
+    });
+
+    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+      els.googleApiKeyInput.value = '';
+      state.googleApiKey = '';
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      updateApiKeyIndicator();
+      showToast('已清除 Google API Key');
+    });
+
+    function renderMenuModalList() {
+      els.menuModalList.innerHTML = '';
+      state.foods.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-gray-100 hover:bg-gray-50';
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
+            <input type="checkbox" ${item.enabled ? 'checked' : ''}
+              class="w-4 h-4 accent-coral rounded cursor-pointer shrink-0" />
+            <span class="text-xl shrink-0">${escapeHtml(item.emoji)}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-gray-800 truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[10px] text-gray-400">${escapeHtml(item.category)}</div>
+            </div>
+          </label>
+          <button type="button" class="del-btn text-xs text-rose-500 font-bold px-2 py-1 hover:bg-rose-50 rounded-lg shrink-0">刪除</button>
+        `;
+
+        row.querySelector('input[type="checkbox"]').addEventListener('change', e => {
+          item.enabled = e.target.checked;
+          saveFoods();
+          updatePoolCount();
+        });
+
+        row.querySelector('.del-btn').addEventListener('click', () => {
+          state.foods = state.foods.filter(f => f.id !== item.id);
+          saveFoods();
+          renderMenuModalList();
+          updatePoolCount();
+          showToast(`已刪除「${item.name}」`);
+        });
+
+        els.menuModalList.appendChild(row);
+      });
+    }
+
+    els.addCustomFoodForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = els.customNameInput.value.trim();
+      const emoji = els.customEmojiInput.value.trim() || '🍽️';
+      const category = els.customCategoryInput.value;
+      if (!name) return;
+
+      state.foods.unshift({
+        id: 'custom_' + Date.now(),
+        name,
+        emoji,
+        category,
+        keyword: name,
+        osmTags: [name],
+        enabled: true,
+      });
+
+      saveFoods();
+      els.customNameInput.value = '';
+      renderMenuModalList();
+      updatePoolCount();
+      showToast(`已加入「${emoji} ${name}」！`, 'success');
+    });
+
+    document.getElementById('resetMenuBtn').addEventListener('click', () => {
+      state.foods = JSON.parse(JSON.stringify(DEFAULT_FOODS));
+      saveFoods();
+      renderMenuModalList();
+      updatePoolCount();
+      showToast('已重設為預設 46 款選擇！', 'success');
+    });
+
+    /**
+     * 13. 音效與主按鈕
+     */
+    els.soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.SOUND, String(state.soundEnabled));
+      updateSoundUI();
+      if (state.soundEnabled) playTone(580, 0.08, 'triangle', 0.08);
+    });
+
+    els.spinBtn.addEventListener('click', startSpin);
+    els.bannerSpinAgainBtn.addEventListener('click', startSpin);
+    els.spinAgainBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(startSpin, 220);
+    });
+
+    /**
+     * 14. 彩紙慶祝動畫
+     */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 60) {
+      const colors = ['#FF5A5F', '#F59E0B', '#10B981', '#3B82F6', '#F472B6', '#FBBF24'];
+      confettiParticles = [];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+          y: window.innerHeight * 0.36,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1,
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.rot += p.vRot;
+        p.life -= 0.014;
+        if (p.life > 0) {
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          cCtx.restore();
+        }
+      });
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
+    // 啟動
+    window.onload = function () {
+      loadState();
+    };
+  </script>
+</body>
+</html>
